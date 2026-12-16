@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Order &amp; Customer Data Management System — SQL Mini Project</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .schema-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .schema-card.highlighted { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); transform: translateY(-2px); }
+    .schema-card.dimmed { opacity: 0.45; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400">
+          <span>Data Engineering</span>
+          <span>&bull;</span>
+          <span>MySQL Mini Project</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1">E-Commerce Order &amp; Customer Data Management System</h1>
+        <p class="text-slate-300 text-sm mt-1">Relational Database Design, Data Cleaning, SQL Transformations, Advanced SQL &amp; Troubleshooting</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200">6 Tables</span>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200">101 Orders</span>
+        <span class="px-3 py-1.5 rounded-lg bg-emerald-900/60 border border-emerald-700 text-xs font-medium text-emerald-300">MySQL 8.0</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap gap-1 border-t border-slate-800 pt-2">
+      <button type="button" data-tab="overview" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg bg-slate-50 text-slate-900">
+        Overview &amp; Analytics
+      </button>
+      <button type="button" data-tab="schema" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-800">
+        Database Design (ER Diagram)
+      </button>
+      <button type="button" data-tab="cleaning" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-800">
+        Data Cleaning &amp; Alerts
+      </button>
+      <button type="button" data-tab="queries" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-800">
+        SQL Query Explorer
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <!-- TAB 1: OVERVIEW & ANALYTICS -->
+    <section id="tab-overview" class="tab-panel active space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Customers</p>
+          <p class="text-2xl font-bold text-slate-900 mt-1">51</p>
+          <p class="text-xs text-slate-500 mt-1">48 active &bull; 3 with 0 orders</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Orders</p>
+          <p class="text-2xl font-bold text-slate-900 mt-1">101</p>
+          <p class="text-xs text-slate-500 mt-1">8 order items across 31 products</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Net Revenue (Non-Cancelled)</p>
+          <p class="text-2xl font-bold text-blue-600 mt-1">&#8377;4,60,267</p>
+          <p class="text-xs text-slate-500 mt-1">Jun 2026 &ndash; Nov 2026</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Average Order Value</p>
+          <p class="text-2xl font-bold text-emerald-600 mt-1">&#8377;4,649.16</p>
+          <p class="text-xs text-slate-500 mt-1">Peak month: Oct 2026 (&#8377;1,56,218)</p>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Monthly Sales Performance</h2>
+              <p class="text-xs text-slate-500">Task 4.3 &mdash; Monthly revenue excluding cancelled orders</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="metric-rev-btn" class="px-3 py-1 text-xs font-medium rounded-lg bg-blue-600 text-white">Revenue (&#8377;)</button>
+              <button type="button" id="metric-ord-btn" class="px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Order Count</button>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-slate-900">Customer Value Tiers</h2>
+          <p class="text-xs text-slate-500 mb-4">Task 4.2 &mdash; Segmentation via CASE WHEN</p>
+          <div class="relative h-56">
+            <canvas id="tierChart"></canvas>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="bg-blue-50 rounded-lg p-2">
+              <p class="font-semibold text-blue-700">High (&ge;&#8377;15k)</p>
+              <p class="text-slate-700 font-bold mt-0.5">10</p>
+            </div>
+            <div class="bg-emerald-50 rounded-lg p-2">
+              <p class="font-semibold text-emerald-700">Medium</p>
+              <p class="text-slate-700 font-bold mt-0.5">15</p>
+            </div>
+            <div class="bg-slate-100 rounded-lg p-2">
+              <p class="font-semibold text-slate-700">Low (&lt;&#8377;5k)</p>
+              <p class="text-slate-700 font-bold mt-0.5">26</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 5 Selling Products -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Top 5 Best-Selling Products</h2>
+            <p class="text-xs text-slate-500">Task 4.4 &amp; 4.5 &mdash; Ranked by total units sold and revenue</p>
+          </div>
+          <select id="category-filter" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-700">
+            <option value="All">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            
+            <option value="Fashion">Fashion</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <th class="py-2.5 pr-4">Rank</th>
+                <th class="py-2.5 pr-4">Product Name</th>
+                <th class="py-2.5 pr-4">Category</th>
+                <th class="py-2.5 pr-4 text-right">Units Sold</th>
+                <th class="py-2.5 text-right">Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="top-products-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DATABASE DESIGN (ER DIAGRAM) -->
+    <section id="tab-schema" class="tab-panel space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Relational Schema &amp; ER Relationships</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Click any table below to highlight its Primary Key (PK) and Foreign Key (FK) connections.</p>
+          </div>
+          <button type="button" id="reset-schema-btn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 self-start">
+            Show All Tables
+          </button>
+        </div>
+        <div id="schema-status" class="mt-3 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
+          Showing all 6 tables in <strong>ecommerce_db</strong>. Click a table card to inspect its relationships.
+        </div>
+      </div>
+
+      <!-- 6 Table Cards Grid -->
+      <div id="schema-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 3: DATA CLEANING & ALERTS -->
+    <section id="tab-cleaning" class="tab-panel space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Data Cleaning &amp; Engineering Troubleshooting</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Task 3 &amp; Task 6 &mdash; Real data anomalies intentionally injected and detected via SQL</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-sev="All" class="sev-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 text-white">All (8)</button>
+          <button type="button" data-sev="Critical" class="sev-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Critical</button>
+          <button type="button" data-sev="Warning" class="sev-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Warning</button>
+          <button type="button" id="toggle-fix-btn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+            Simulate SQL Fixes
+          </button>
+        </div>
+      </div>
+
+      <div id="cleaning-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 4: SQL QUERY EXPLORER -->
+    <section id="tab-queries" class="tab-panel space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">SQL Query Explorer (Tasks 1&ndash;6)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Search or filter key queries used in the project and copy them directly.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="query-search" type="text" placeholder="Search e.g. CTE, RANK, Trigger..." class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 w-56" />
+          <select id="task-filter" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-700">
+            <option value="All">All Tasks</option>
+            <option value="Task 3">Task 3: Data Cleaning</option>
+            <option value="Task 4">Task 4: Transformations</option>
+            <option value="Task 5">Task 5: Advanced SQL</option>
+            <option value="Task 6">Task 6: DE Scenarios</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="query-cards" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Copied SQL to clipboard!
+  </div>
+
+  <script>
+    // Grounded Project Data (from ecommerce_sql_mini_project.sql)
+    const monthlyLabels = ['Jun 2026', 'Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026'];
+    const monthlyRevenue = [71962, 82020, 70413, 50867, 156218, 28787];
+    const monthlyOrders = [17, 18, 18, 18, 18, 10];
+
+    const topProducts = [
+      { rank: 1, name: 'Bluetooth Headphones', category: 'Electronics', units: 3, revenue: 5997 },
+      { rank: 2, name: 'Wireless Mouse', category: 'Electronics', units: 2, revenue: 1598 },
+      { rank: 3, name: 'Cotton T-Shirt', category: 'Fashion', units: 2, revenue: 1198 },
+      { rank: 4, name: 'Denim Jeans', category: 'Fashion', units: 2, revenue: 2998 },
+      { rank: 5, name: 'Laptop Stand', category: 'Electronics', units: 1, revenue: 999 }
+    ];
+
+    const tablesSchema = [
+      {
+        id: 'Customers',
+        rows: '51 rows',
+        linksTo: ['Orders'],
+        relationNote: '1-to-Many with Orders (via customer_id)',
+        cols: [
+          { name: 'customer_id', type: 'INT', badge: 'PK' },
+          { name: 'customer_name', type: 'VARCHAR(100)', badge: 'NOT NULL' },
+          { name: 'email', type: 'VARCHAR(100)', badge: 'NULLABLE' },
+          { name: 'city', type: 'VARCHAR(50)', badge: 'NOT NULL' },
+          { name: 'registration_date', type: 'DATE', badge: 'NOT NULL' }
+        ]
+      },
+      {
+        id: 'Products',
+        rows: '31 rows',
+        linksTo: ['Order_Items'],
+        relationNote: '1-to-Many with Order_Items (via product_id)',
+        cols: [
+          { name: 'product_id', type: 'INT', badge: 'PK' },
+          { name: 'product_name', type: 'VARCHAR(100)', badge: 'UNIQUE' },
+          { name: 'category', type: 'VARCHAR(50)', badge: 'NOT NULL' },
+          { name: 'price', type: 'DECIMAL(10,2)', badge: 'CHECK >= 0' },
+          { name: 'stock_quantity', type: 'INT', badge: 'NOT NULL' }
+        ]
+      },
+      {
+        id: 'Orders',
+        rows: '101 rows',
+        linksTo: ['Customers', 'Order_Items', 'Payments', 'Delivery'],
+        relationNote: 'Central hub linking Customers to Items, Payments & Delivery',
+        cols: [
+          { name: 'order_id', type: 'INT', badge: 'PK' },
+          { name: 'customer_id', type: 'INT', badge: 'FK -> Customers' },
+          { name: 'order_date', type: 'DATE', badge: 'NOT NULL' },
+          { name: 'order_status', type: 'VARCHAR(30)', badge: 'NOT NULL' },
+          { name: 'total_amount', type: 'DECIMAL(10,2)', badge: 'CHECK >= 0' }
+        ]
+      },
+      {
+        id: 'Order_Items',
+        rows: '8 rows',
+        linksTo: ['Orders', 'Products'],
+        relationNote: 'Junction table resolving Many-to-Many between Orders & Products',
+        cols: [
+          { name: 'item_id', type: 'INT', badge: 'PK' },
+          { name: 'order_id', type: 'INT', badge: 'FK -> Orders' },
+          { name: 'product_id', type: 'INT', badge: 'FK -> Products' },
+          { name: 'quantity', type: 'INT', badge: 'CHECK > 0' },
+          { name: 'unit_price', type: 'DECIMAL(10,2)', badge: 'CHECK >= 0' }
+        ]
+      },
+      {
+        id: 'Payments',
+        rows: '7 rows',
+        linksTo: ['Orders'],
+        relationNote: 'Tracks payment mode & status for Orders (via order_id)',
+        cols: [
+          { name: 'payment_id', type: 'INT', badge: 'PK' },
+          { name: 'order_id', type: 'INT', badge: 'FK -> Orders' },
+          { name: 'payment_date', type: 'DATE', badge: 'NULLABLE' },
+          { name: 'payment_mode', type: 'VARCHAR(30)', badge: 'NULLABLE' },
+          { name: 'payment_status', type: 'VARCHAR(30)', badge: 'NOT NULL' }
+        ]
+      },
+      {
+        id: 'Delivery',
+        rows: '7 rows',
+        linksTo: ['Orders'],
+        relationNote: 'Tracks dispatch & delivery status for Orders (via order_id)',
+        cols: [
+          { name: 'delivery_id', type: 'INT', badge: 'PK' },
+          { name: 'order_id', type: 'INT', badge: 'FK -> Orders' },
+          { name: 'delivery_date', type: 'DATE', badge: 'NULLABLE' },
+          { name: 'delivery_status', type: 'VARCHAR(30)', badge: 'NOT NULL' }
+        ]
+      }
+    ];
+
+    const cleaningIssues = [
+      { id: 1, title: 'Orphan Order (Invalid Customer ID)', severity: 'Critical', count: 1, detail: 'Order #101 references customer_id = 999 which does not exist in customers.', fixAction: 'Detected via LEFT JOIN ... WHERE c.customer_id IS NULL.' },
+      { id: 2, title: 'Negative Stock Quantity', severity: 'Critical', count: 1, detail: 'Smart Watch Lite (#31) has invalid negative stock_quantity (-5).', fixAction: 'Updated negative stock_quantity to 0 via UPDATE Products.' },
+      { id: 3, title: 'Missing Payment Records', severity: 'Critical', count: 94, detail: '94 orders do not have corresponding payment records in payments.', fixAction: 'Detected via LEFT JOIN Payments WHERE p.payment_id IS NULL.' },
+      { id: 4, title: 'Failed Payment on Pending Order', severity: 'Critical', count: 1, detail: 'Order #95 has payment_status = Failed while order_status = Pending.', fixAction: 'Identified via JOIN Payments WHERE payment_status = "Failed".' },
+      { id: 5, title: 'Cancelled Order Needing Refund', severity: 'Warning', count: 1, detail: 'Order #97 was Cancelled after Completed credit card payment.', fixAction: 'Flagged for refund workflow (order_status = Cancelled AND payment_status = Completed).' },
+      { id: 6, title: 'Duplicate Customer Email', severity: 'Warning', count: 1, detail: 'arun.1@example.com appears twice (Customer #1 and #51).', fixAction: 'Detected via GROUP BY email HAVING COUNT(*) > 1.' },
+      { id: 7, title: 'Missing Customer Emails (NULL)', severity: 'Warning', count: 2, detail: 'Customers #48 (Preethi Krishnan) and #49 (Madhan Devi) have NULL email.', fixAction: 'Filtered via WHERE email IS NULL OR TRIM(email) = "".' },
+      { id: 8, title: 'Delayed Delivery (> 5 Days)', severity: 'Warning', count: 1, detail: 'Order #91 remains Pending past the 5-day delivery SLA.', fixAction: 'Flagged via DATEDIFF(CURDATE(), o.order_date) > 5.' }
+    ];
+
+    const sqlQueries = [
+      {
+        task: 'Task 3',
+        title: 'Find Duplicate Customer Emails',
+        sql: `SELECT email, COUNT(*) AS duplicate_count\nFROM Customers\nWHERE email IS NOT NULL\nGROUP BY email\nHAVING COUNT(*) > 1;`
+      },
+      {
+        task: 'Task 3',
+        title: 'Find Orders Without Valid Customers',
+        sql: `SELECT o.order_id, o.customer_id, o.order_date, o.total_amount\nFROM Orders o\nLEFT JOIN Customers c ON o.customer_id = c.customer_id\nWHERE c.customer_id IS NULL;`
+      },
+      {
+        task: 'Task 4',
+        title: 'Calculate Monthly Sales',
+        sql: `SELECT DATE_FORMAT(order_date, '%Y-%m') AS sales_month,\n       COUNT(order_id) AS total_orders,\n       SUM(total_amount) AS monthly_revenue\nFROM Orders\nWHERE order_status <> 'Cancelled'\nGROUP BY DATE_FORMAT(order_date, '%Y-%m')\nORDER BY sales_month;`
+      },
+      {
+        task: 'Task 4',
+        title: 'Top 5 Selling Products',
+        sql: `SELECT p.product_id, p.product_name, SUM(oi.quantity) AS total_units_sold\nFROM Products p\nJOIN Order_Items oi ON p.product_id = oi.product_id\nGROUP BY p.product_id, p.product_name\nORDER BY total_units_sold DESC\nLIMIT 5;`
+      },
+      {
+        task: 'Task 5',
+        title: 'Rank Products by Revenue (Window Function)',
+        sql: `SELECT p.product_id, p.product_name,\n       COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS revenue,\n       RANK() OVER (ORDER BY COALESCE(SUM(oi.quantity * oi.unit_price), 0) DESC) AS revenue_rank\nFROM Products p\nLEFT JOIN Order_Items oi ON p.product_id = oi.product_id\nGROUP BY p.product_id, p.product_name;`
+      },
+      {
+        task: 'Task 5',
+        title: 'Trigger to Reduce Stock After Order',
+        sql: `DELIMITER //\nCREATE TRIGGER trg_reduce_stock_after_order\nAFTER INSERT ON Order_Items\nFOR EACH ROW\nBEGIN\n    UPDATE Products\n    SET stock_quantity = stock_quantity - NEW.quantity\n    WHERE product_id = NEW.product_id;\nEND //\nDELIMITER ;`
+      },
+      {
+        task: 'Task 6',
+        title: 'Identify Delayed Deliveries (> 5 Days)',
+        sql: `SELECT d.delivery_id, o.order_id, o.order_date, d.delivery_status,\n       DATEDIFF(CURDATE(), o.order_date) AS days_pending\nFROM Delivery d\nJOIN Orders o ON d.order_id = o.order_id\nWHERE d.delivery_status = 'Pending'\n  AND DATEDIFF(CURDATE(), o.order_date) > 5;`
+      }
+    ];
+
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabBtns.forEach(b => {
+          b.classList.remove('bg-slate-50', 'text-slate-900');
+          b.classList.add('text-slate-300');
+        });
+        btn.classList.add('bg-slate-50', 'text-slate-900');
+        btn.classList.remove('text-slate-300');
+
+        tabPanels.forEach(p => p.classList.remove('active'));
+        document.getElementById('tab-' + target).classList.add('active');
+      });
+    });
+
+    // Charts
+    let monthlyChartInstance = null;
+    function renderMonthlyChart(mode) {
+      const ctx = document.getElementById('monthlyChart').getContext('2d');
+      if (monthlyChartInstance) monthlyChartInstance.destroy();
+      const isRev = mode === 'revenue';
+      monthlyChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: monthlyLabels,
+          datasets: [{
+            label: isRev ? 'Revenue (INR)' : 'Order Count',
+            data: isRev ? monthlyRevenue : monthlyOrders,
+            backgroundColor: isRev ? 'rgba(37, 99, 235, 0.85)' : 'rgba(16, 185, 129, 0.85)',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: v => isRev ? '₹' + v.toLocaleString('en-IN') : v
+              }
+            }
+          }
+        }
+      });
+    }
+
+    document.getElementById('metric-rev-btn').addEventListener('click', () => {
+      document.getElementById('metric-rev-btn').className = 'px-3 py-1 text-xs font-medium rounded-lg bg-blue-600 text-white';
+      document.getElementById('metric-ord-btn').className = 'px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+      renderMonthlyChart('revenue');
+    });
+    document.getElementById('metric-ord-btn').addEventListener('click', () => {
+      document.getElementById('metric-ord-btn').className = 'px-3 py-1 text-xs font-medium rounded-lg bg-emerald-600 text-white';
+      document.getElementById('metric-rev-btn').className = 'px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+      renderMonthlyChart('orders');
+    });
+
+    new Chart(document.getElementById('tierChart').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['High Value (>= ₹15k)', 'Medium Value (₹5k–₹15k)', 'Low Value (< ₹5k)'],
+        datasets: [{
+          data: [10, 15, 26],
+          backgroundColor: ['#2563eb', '#10b981', '#94a3b8'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+      }
+    });
+
+    // Top Products Table
+    function renderTopProducts(category) {
+      const tbody = document.getElementById('top-products-body');
+      const filtered = category === 'All' ? topProducts : topProducts.filter(p => p.category === category);
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 pr-4 font-semibold text-slate-700">#${p.rank}</td>
+          <td class="py-2.5 pr-4 font-medium text-slate-900">${p.name}</td>
+          <td class="py-2.5 pr-4"><span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-700">${p.category}</span></td>
+          <td class="py-2.5 pr-4 text-right font-medium">${p.units}</td>
+          <td class="py-2.5 text-right font-semibold text-blue-600">&#8377;${p.revenue.toLocaleString('en-IN')}</td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('category-filter').addEventListener('change', e => renderTopProducts(e.target.value));
+
+    // Schema ER Cards
+    let selectedTable = null;
+    function renderSchema() {
+      const grid = document.getElementById('schema-grid');
+      const statusEl = document.getElementById('schema-status');
+      const activeObj = tablesSchema.find(t => t.id === selectedTable);
+      if (activeObj) {
+        statusEl.innerHTML = `Selected <strong>${activeObj.id}</strong>: ${activeObj.relationNote}. Connected to: <strong>${activeObj.linksTo.join(', ')}</strong>.`;
+      } else {
+        statusEl.innerHTML = 'Showing all 6 tables in <strong>ecommerce_db</strong>. Click a table card to inspect its relationships.';
+      }
+
+      grid.innerHTML = tablesSchema.map(t => {
+        const isSelf = selectedTable === t.id;
+        const isLinked = activeObj && activeObj.linksTo.includes(t.id);
+        let cls = 'schema-card bg-white rounded-xl border border-slate-200 p-4 shadow-sm cursor-pointer';
+        if (selectedTable) {
+          cls += (isSelf || isLinked) ? ' highlighted' : ' dimmed';
+        }
+        const colsHtml = t.cols.map(c => {
+          let badgeColor = 'bg-slate-100 text-slate-600';
+          if (c.badge === 'PK') badgeColor = 'bg-amber-100 text-amber-800';
+          else if (c.badge.startsWith('FK')) badgeColor = 'bg-blue-100 text-blue-800';
+          else if (c.badge.startsWith('CHECK') || c.badge === 'UNIQUE') badgeColor = 'bg-emerald-100 text-emerald-800';
+          return `
+            <div class="flex items-center justify-between py-1.5 text-xs border-b border-slate-100 last:border-0">
+              <div>
+                <span class="font-mono font-medium text-slate-800">${c.name}</span>
+                <span class="text-slate-400 ml-1">${c.type}</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${badgeColor}">${c.badge}</span>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="${cls}" data-table-id="${t.id}">
+            <div class="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-200">
+              <h3 class="font-bold text-slate-900 text-sm">${t.id}</h3>
+              <span class="text-xs font-medium text-slate-500">${t.rows}</span>
+            </div>
+            <div>${colsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-table-id]').forEach(card => {
+        card.addEventListener('click', () => {
+          const tid = card.getAttribute('data-table-id');
+          selectedTable = (selectedTable === tid) ? null : tid;
+          renderSchema();
+        });
+      });
+    }
+    document.getElementById('reset-schema-btn').addEventListener('click', () => {
+      selectedTable = null;
+      renderSchema();
+    });
+
+    // Cleaning & Alerts
+    let currentSeverity = 'All';
+    let simulatedFixed = false;
+    function renderCleaning() {
+      const container = document.getElementById('cleaning-list');
+      const filtered = currentSeverity === 'All'
+        ? cleaningIssues
+        : cleaningIssues.filter(i => i.severity === currentSeverity);
+
+      container.innerHTML = filtered.map(issue => {
+        const badgeCls = simulatedFixed
+          ? 'bg-emerald-100 text-emerald-800'
+          : (issue.severity === 'Critical' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+        const badgeText = simulatedFixed ? 'Resolved' : `${issue.severity} (${issue.count})`;
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-semibold text-slate-900 text-sm">${issue.title}</h3>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 ${badgeCls}">${badgeText}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">${simulatedFixed ? issue.fixAction : issue.detail}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.sev-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSeverity = btn.getAttribute('data-sev');
+        document.querySelectorAll('.sev-btn').forEach(b => {
+          b.className = 'sev-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        btn.className = 'sev-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 text-white';
+        renderCleaning();
+      });
+    });
+
+    document.getElementById('toggle-fix-btn').addEventListener('click', () => {
+      simulatedFixed = !simulatedFixed;
+      const btn = document.getElementById('toggle-fix-btn');
+      btn.textContent = simulatedFixed ? 'Show Detected Anomalies' : 'Simulate SQL Fixes';
+      btn.className = simulatedFixed
+        ? 'px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-700 text-white hover:bg-slate-800'
+        : 'px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700';
+      renderCleaning();
+    });
+
+    // SQL Query Explorer
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function copySql(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied SQL to clipboard!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied SQL to clipboard!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function renderQueries() {
+      const q = document.getElementById('query-search').value.toLowerCase();
+      const task = document.getElementById('task-filter').value;
+      const filtered = sqlQueries.filter(item => {
+        const matchTask = task === 'All' || item.task === task;
+        const matchText = item.title.toLowerCase().includes(q) || item.sql.toLowerCase().includes(q);
+        return matchTask && matchText;
+      });
+      const container = document.getElementById('query-cards');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">No matching SQL queries found.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map((item, idx) => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-semibold">${item.task}</span>
+              <h3 class="font-semibold text-slate-900 text-sm">${item.title}</h3>
+            </div>
+            <button type="button" data-copy-idx="${idx}" class="copy-sql-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">
+              Copy SQL
+            </button>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 rounded-lg p-3 text-xs overflow-x-auto font-mono"><code>${item.sql.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.copy-sql-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-copy-idx'));
+          copySql(filtered[i].sql);
+        });
+      });
+    }
+
+    document.getElementById('query-search').addEventListener('input', renderQueries);
+    document.getElementById('task-filter').addEventListener('change', renderQueries);
+
+    // Initial render
+    renderMonthlyChart('revenue');
+    renderTopProducts('All');
+    renderSchema();
+    renderCleaning();
+    renderQueries();
+  </script>
+</body>
+</html>
